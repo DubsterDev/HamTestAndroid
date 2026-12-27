@@ -34,6 +34,8 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
         _placeholderQuestion
     )
 
+    private var _validQuizIds = listOf<String>()
+
     private val _currentQuestion = MutableStateFlow(_placeholderQuestion)
     val currentQuestion: StateFlow<HamQuestion> = _currentQuestion.asStateFlow()
 
@@ -64,6 +66,7 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
 
             val rawQuiz = this.application.assets.open("$quizType.json").bufferedReader().use { it.readText() }
             _quiz = Json.decodeFromString<List<HamQuestion>>(rawQuiz)
+            _validQuizIds = _quiz.map { it.id }
 
             _questionPoolData.update {
                 QuestionPoolLiveData(
@@ -90,7 +93,9 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
             val shouldAutoSelectCorrectAnswer = settingsDao.getValue("autoSelectCorrectAnswer").getOrNull(0)?.value == "true"
             val breakTheFlowEnabled = settingsDao.getValue("breakTheFlow").getOrNull(0)?.value == "true"
 
-            val allQuestions = dao.getAll(quizType).toMutableList()
+            val allQuestions = dao.getAll(quizType).filter {
+                _validQuizIds.contains(it.id)
+            }.toMutableList()
 
             if (!specialFirstQuestion) {
                 val oldUserQuestion = dao.loadAllByIds(listOf(_currentQuestion.value.id), quizType)
