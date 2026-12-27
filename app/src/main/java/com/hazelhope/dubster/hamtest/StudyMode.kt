@@ -138,7 +138,7 @@ fun Quiz(
     ) {
         if (shouldBreakTheFlow != 0) {
             BreakTheFlow(shouldBreakTheFlow, {
-                viewModel.nextQuestion(false)
+                viewModel.nextQuestion()
             })
         } else {
             if (questionPoolData.inUsePoolSize == questionPoolData.totalPoolSize) {
@@ -151,8 +151,8 @@ fun Quiz(
                 QuestionPoolProgress(questionPoolData)
             }
             QuestionPoolQuestion(currentQuestion, shouldAutoSelectCorrectAnswer, {
-                viewModel.nextQuestion(it)
-            },
+                viewModel.submitQuestion(it)
+            }, { viewModel.nextQuestion() },
                 modifier = Modifier.weight(1f))
         }
     }
@@ -222,7 +222,7 @@ fun QuestionPoolProgressComplete(
 }
 
 @Composable
-fun QuestionPoolQuestion(currentQuestion: HamQuestion, autoSelectCorrectAnswer: Boolean, nextQuestion: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun QuestionPoolQuestion(currentQuestion: HamQuestion, autoSelectCorrectAnswer: Boolean, submitQuestion: (Boolean) -> Unit, nextQuestion: () -> Unit, modifier: Modifier = Modifier) {
     var checked by remember { mutableStateOf(false) }
 
     var selectedAnswer by remember { mutableIntStateOf(-1) }
@@ -264,8 +264,10 @@ fun QuestionPoolQuestion(currentQuestion: HamQuestion, autoSelectCorrectAnswer: 
                 revealedIsCheckedCorrect = selectedAnswer == currentQuestion.correct
                 revealedCorrectLetter = currentQuestion.correctLetter
                 checked = true
+
+                submitQuestion(!revealedIsCheckedCorrect)
             } else {
-                nextQuestion(!revealedIsCheckedCorrect)
+                nextQuestion()
                 checked = false
             }
         },
@@ -544,6 +546,7 @@ fun QuestionPoolQuestionPreview() {
                 )
             ),
             false,
+            submitQuestion = { },
             nextQuestion = { }
         )
     }

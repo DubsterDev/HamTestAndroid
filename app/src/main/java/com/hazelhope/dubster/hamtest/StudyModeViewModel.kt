@@ -77,11 +77,11 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
                     currentQuestionLastSeenAt = 0
                 )
             }
-            nextQuestion(false, specialFirstQuestion = true)
+            nextQuestion()
         }
     }
 
-    fun nextQuestion(wasQuestionWrong: Boolean, specialFirstQuestion: Boolean = false) {
+    fun nextQuestion() {
         if (_shouldBreakTheFlow.value != 0) {
             _shouldBreakTheFlow.update { 0 }
             return
@@ -97,40 +97,6 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
                 _validQuizIds.contains(it.id)
             }.toMutableList()
 
-            if (!specialFirstQuestion) {
-                val oldUserQuestion = dao.loadAllByIds(listOf(_currentQuestion.value.id), quizType)
-                var score = if (shouldAutoSelectCorrectAnswer) -3 else -2
-                var didExist = false
-                if (!oldUserQuestion.isEmpty()) {
-                    score = oldUserQuestion[0].score
-                    didExist = true
-                }
-                if (wasQuestionWrong) score = -2
-                else score++
-
-                if (didExist) {
-                    dao.updateScore(_currentQuestion.value.id, score, allQuestions.size, quizType)
-
-                    val index = allQuestions.indexOfFirst { it.id == _currentQuestion.value.id }
-                    if (index >= 0) {
-                        allQuestions[index] = allQuestions[index].copy(
-                            score = score,
-                            lastSeenAt = allQuestions.size,
-                            firstTime = false
-                        )
-                    }
-                } else {
-                    val question = UserQuestionInfo(
-                        id = _currentQuestion.value.id,
-                        pool = quizType,
-                        score = score,
-                        lastSeenAt = allQuestions.size
-                    )
-                    dao.insertAll(question)
-                    allQuestions += question
-                }
-            }
-
             var scoresLessThanZero = dao.getAmountOfScoresLessThanZero(quizType)
 
             if (scoresLessThanZero.isEmpty()) {
@@ -139,7 +105,7 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
                     !allQuestionIds.contains(it.id)
                 }
 
-                if (!filteredQuestions.isEmpty()) {
+                if (filteredQuestions.isNotEmpty()) {
                     val newQuestion = filteredQuestions.random()
                     val newQuestionInfo = UserQuestionInfo(
                         id = newQuestion.id,
@@ -225,4 +191,39 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun submitQuestion(wasQuestionWrong: Boolean) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val dao = _db?.userQuestionDao() ?: return@launch
+            val settingsDao = _db?.settingsDao() ?: return@launch
+            val shouldAutoSelectCorrectAnswer =
+                settingsDao.getValue("autoSelectCorrectAnswer").getOrNull(0)?.value == "true"
+
+            val allQuestions = dao.getAll(quizType).filter {
+                _validQuizIds.contains(it.id)
+            }.toMutableList()
+
+            val oldUserQuestion = dao.loadAllByIds(listOf(_currentQuestion.value.id), quizType)
+            var score = if (shouldAutoSelectCorrectAnswer) -3 else -2
+            var didExist = false
+            if (oldUserQuestion.isNotEmpty()) {
+                score = oldUserQuestion[0].score
+                didExist = true
+            }
+            if (wasQuestionWrong) score = -2
+            else score++
+
+            if (didExist) {
+                dao.updateScore(_currentQuestion.value.id, score, allQuestions.size, quizType)
+            } else {
+                val question = UserQuestionInfo(
+                    id = _currentQuestion.value.id,
+                    pool = quizType,
+                    score = score,
+                    lastSeenAt = allQuestions.size
+                )
+                dao.insertAll(question)
+                allQuestions += question
+            }
+        }
+    }
 }
