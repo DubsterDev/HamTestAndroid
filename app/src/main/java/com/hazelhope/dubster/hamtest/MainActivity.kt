@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
         val navigateTo = when (intent.action) {
             "com.hazelhope.dubster.hamtest.OPEN_TECHNICIAN" -> "study/technician"
             "com.hazelhope.dubster.hamtest.OPEN_GENERAL" -> "study/general"
+            "com.hazelhope.dubster.hamtest.OPEN_GENERAL_2027" -> "study/general2027"
             "com.hazelhope.dubster.hamtest.OPEN_EXTRA" -> "study/extra"
             else -> null
         }
@@ -144,6 +145,13 @@ class MainActivity : ComponentActivity() {
                     firstTime = it.firstTime
                 )
             }
+            val general2027Data = userQuestionDao.getAll("general2027").associate {
+                it.id to ExportQuestionPoolData(
+                    score = it.score,
+                    lastSeenAt = it.lastSeenAt,
+                    firstTime = it.firstTime
+                )
+            }
             val extraData = userQuestionDao.getAll("extra").associate {
                 it.id to ExportQuestionPoolData(
                     score = it.score,
@@ -161,7 +169,8 @@ class MainActivity : ComponentActivity() {
                 settings = settings,
                 technician = technicianData,
                 general = generalData,
-                extra = extraData
+                extra = extraData,
+                general2027 = general2027Data,
             )
 
             exportJson = Json.encodeToString(exportData)
@@ -221,6 +230,18 @@ class MainActivity : ComponentActivity() {
                     )
                     userQuestionDao.upsertQuestion(questionInfo)
                 }
+
+                exportData.general2027?.forEach { (id, data) ->
+                    val questionInfo = UserQuestionInfo(
+                        id = id,
+                        pool = "general2027",
+                        score = data.score,
+                        lastSeenAt = data.lastSeenAt,
+                        firstTime = data.firstTime
+                    )
+                    userQuestionDao.upsertQuestion(questionInfo)
+                }
+
                 exportData.extra.forEach { (id, data) ->
                     val questionInfo = UserQuestionInfo(
                         id = id,
@@ -333,12 +354,14 @@ fun TopBar(topLevel: List<String>, navController: NavController, modifier: Modif
     val studyTitles = mapOf(
         "technician" to "Technician Quiz",
         "general" to "General Quiz",
+        "general2027" to "2027 General Quiz",
         "extra" to "Extra Quiz"
     )
 
     val testTitles = mapOf(
         "technician" to "Technician Test",
         "general" to "General Test",
+        "general2027" to "2027 General Test",
         "extra" to "Extra Test"
     )
 
@@ -431,6 +454,8 @@ val figurePathsToIds = mapOf(
     "e9-2.png" to R.drawable.e9_2,
     "e9-3.png" to R.drawable.e9_3,
     "g7-1.png" to R.drawable.g7_1,
+    "g5-1-2027.png" to R.drawable.g5_1_2027,
+    "g7-1-2027.png" to R.drawable.g7_1_2027,
     "t-1.png" to R.drawable.t_1,
     "t-2.png" to R.drawable.t_2,
     "t-3.png" to R.drawable.t_3,

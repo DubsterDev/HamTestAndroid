@@ -82,6 +82,13 @@ fun Study(goToQuiz: (String) -> Unit, modifier: Modifier = Modifier) {
             }
         )
         PickAQuizCard(
+            title = "2027 General Questions",
+            description = "Study for the 2027-2031 question pool, effective July 1, 2027",
+            onClick = {
+                goToQuiz("general2027")
+            }
+        )
+        PickAQuizCard(
             title = "Extra Questions",
             description = "Study for the 2024-2028 question pool",
             onClick = {

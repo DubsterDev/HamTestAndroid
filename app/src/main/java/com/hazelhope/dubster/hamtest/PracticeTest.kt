@@ -72,6 +72,13 @@ fun Practice(
             }
         )
         PickAQuizCard(
+            title = "2027 General Test",
+            description = "Take a practice test for the 2027-2031 question pool, effective July 1, 2027",
+            onClick = {
+                goToTest("general2027")
+            }
+        )
+        PickAQuizCard(
             title = "Extra Test",
             description = "Take a practice test for the 2024-2028 question pool",
             onClick = {

@@ -150,10 +150,10 @@ class PracticeTestViewModel(application: Application) : AndroidViewModel(applica
                     val dao = _db?.userQuestionDao()
 
                     if (dao != null) {
-                        val userQuestion = dao.loadAllByIds(listOf(question.hamQuestion.id))
+                        val userQuestion = dao.loadAllByIds(listOf(question.hamQuestion.id), quizType)
 
                         if (userQuestion.isNotEmpty()) {
-                            dao.updateScoreWithoutPoolSize(question.hamQuestion.id, -2)
+                            dao.updateScoreWithoutPoolSize(question.hamQuestion.id, -2, quizType)
                         }
                     } else {
                         Log.d("TAG", "finishAndGrade: DB is missing")

@@ -14,14 +14,14 @@ interface UserQuestionDao {
     @Query("SELECT * FROM question_info WHERE pool = :pool AND score < 0")
     fun getAmountOfScoresLessThanZero(pool: String): List<UserQuestionInfo>
 
-    @Query("SELECT * FROM question_info WHERE id IN (:ids)")
-    fun loadAllByIds(ids: List<String>): List<UserQuestionInfo>
+    @Query("SELECT * FROM question_info WHERE id IN (:ids) AND pool = :pool")
+    fun loadAllByIds(ids: List<String>, pool: String): List<UserQuestionInfo>
 
-    @Query("UPDATE question_info SET score = :score, firstTime = 0, lastSeenAt = :poolSize WHERE id = :id")
-    fun updateScore(id: String, score: Int, poolSize: Int)
+    @Query("UPDATE question_info SET score = :score, firstTime = 0, lastSeenAt = :poolSize WHERE id = :id AND pool = :pool")
+    fun updateScore(id: String, score: Int, poolSize: Int, pool: String)
 
-    @Query("UPDATE question_info SET score = :score, firstTime = 0 WHERE id = :id")
-    fun updateScoreWithoutPoolSize(id: String, score: Int)
+    @Query("UPDATE question_info SET score = :score, firstTime = 0 WHERE id = :id AND pool = :pool")
+    fun updateScoreWithoutPoolSize(id: String, score: Int, pool: String)
 
     @Insert
     fun insertAll(vararg questionInfo: UserQuestionInfo)

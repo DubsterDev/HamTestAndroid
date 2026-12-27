@@ -66,7 +66,8 @@ data class ExportData(
     val settings: Map<String, JsonElement>,
     val technician: Map<String, ExportQuestionPoolData>,
     val general: Map<String, ExportQuestionPoolData>,
-    val extra: Map<String, ExportQuestionPoolData>
+    val extra: Map<String, ExportQuestionPoolData>,
+    val general2027: Map<String, ExportQuestionPoolData>? = null
 )
 
 @Serializable

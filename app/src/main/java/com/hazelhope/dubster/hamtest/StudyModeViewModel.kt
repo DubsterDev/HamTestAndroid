@@ -93,7 +93,7 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
             val allQuestions = dao.getAll(quizType).toMutableList()
 
             if (!specialFirstQuestion) {
-                val oldUserQuestion = dao.loadAllByIds(listOf(_currentQuestion.value.id))
+                val oldUserQuestion = dao.loadAllByIds(listOf(_currentQuestion.value.id), quizType)
                 var score = if (shouldAutoSelectCorrectAnswer) -3 else -2
                 var didExist = false
                 if (!oldUserQuestion.isEmpty()) {
@@ -104,7 +104,7 @@ class StudyModeViewModel(application: Application) : AndroidViewModel(applicatio
                 else score++
 
                 if (didExist) {
-                    dao.updateScore(_currentQuestion.value.id, score, allQuestions.size)
+                    dao.updateScore(_currentQuestion.value.id, score, allQuestions.size, quizType)
 
                     val index = allQuestions.indexOfFirst { it.id == _currentQuestion.value.id }
                     if (index >= 0) {
